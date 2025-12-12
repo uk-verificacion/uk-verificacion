@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Universidad Kennedy – Examen de Psicología</title>
+
+  <style>
+    :root{
+      --bg:#f3f6fb; --card:#ffffff; --txt:#111827; --muted:#6b7280;
+      --bd:#e5e7eb; --ok:#16a34a; --bad:#dc2626; --shadow:0 10px 28px rgba(0,0,0,.08);
+    }
+    *{box-sizing:border-box}
+    body{margin:0; background:var(--bg); color:var(--txt); font-family: Arial, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;}
+    .wrap{max-width:1100px; margin:18px auto; padding:14px;}
+    .card{background:var(--card); border:1px solid var(--bd); border-radius:14px; box-shadow:var(--shadow); padding:18px;}
+    .header{display:flex; gap:12px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap;}
+    .brand{display:flex; gap:12px; align-items:center; flex-wrap:wrap;}
+    .brand h1{margin:0; font-size:20px; letter-spacing:.3px;}
+    .brand .sub{margin-top:4px; color:var(--muted); font-size:13px;}
+    .logo{height:44px; width:auto; display:block;}
+    .badge{display:inline-flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--bd); border-radius:999px; color:var(--muted); font-size:12px;}
+    .row{display:flex; gap:14px; flex-wrap:wrap; margin-top:12px;}
+    .col{flex:1 1 320px;}
+    label{display:block; font-size:12px; color:var(--muted); margin-bottom:6px;}
+    input[type="text"], input[type="password"]{
+      width:100%; padding:10px 12px; border:1px solid var(--bd); border-radius:10px; outline:none;
+    }
+    button{
+      border:0; border-radius:10px; padding:10px 12px; cursor:pointer;
+      background:#111827; color:#fff; font-weight:700;
+    }
+    button.secondary{background:#fff; color:#111827; border:1px solid var(--bd); font-weight:700;}
+    button.danger{background:var(--bad);}
+    button:disabled{opacity:.55; cursor:not-allowed}
+    .note{font-size:13px; color:var(--muted); margin:10px 0 0;}
+    .divider{height:1px; background:var(--bd); margin:16px 0;}
+    .topline{display:flex; gap:10px; justify-content:space-between; flex-wrap:wrap; align-items:center; margin-top:12px;}
+    .pill{padding:8px 10px; border-radius:999px; border:1px solid var(--bd); color:var(--muted); font-size:12px;}
+    .q{border:1px solid var(--bd); border-radius:12px; padding:12px; margin:10px 0; background:#fff;}
+    .q h3{margin:0 0 10px; font-size:14px;}
+    .opts{display:grid; grid-template-columns:1fr; gap:8px;}
+    .opt{
+      border:1px solid var(--bd); border-radius:12px; padding:10px; display:flex; gap:10px; align-items:flex-start;
+      background:#fff;
+    }
+    .opt input{margin-top:3px;}
+    .opt .letter{
+      width:28px; height:28px; border-radius:8px; border:1px solid var(--bd);
+      display:flex; align-items:center; justify-content:center; font-weight:800; color:#111827; flex:0 0 28px;
+      background:#f8fafc;
+    }
+    .opt .txt{font-size:13px; line-height:1.25;}
+    .opt.correct{border-color:rgba(22,163,74,.35); background:rgba(22,163,74,.06);}
+    .opt.wrongPick{border-color:rgba(220,38,38,.35); background:rgba(220,38,38,.06);}
+    .status{
+      padding:10px 12px; border-radius:12px; border:1px solid var(--bd); background:#fff;
+    }
+    .status .big{font-size:18px; font-weight:900; margin:0;}
+    .status .small{margin:6px 0 0; color:var(--muted); font-size:12px; line-height:1.35;}
+    .ok{color:var(--ok)} .bad{color:var(--bad)}
+    .lockBox{border:1px dashed var(--bd); padding:12px; border-radius:12px; background:#fcfcfd;}
+    .footerSig{margin-top:14px; color:var(--muted); font-size:12px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;}
+    table{width:100%; border-collapse:collapse; font-size:13px;}
+    th,td{border-bottom:1px solid var(--bd); padding:10px 8px; text-align:left;}
+    th{color:var(--muted); font-size:12px; font-weight:800;}
+    .hidden{display:none !important;}
+    .keyBox{border:1px solid var(--bd); border-radius:12px; padding:12px; background:#fff;}
+    .keyBox pre{margin:0; white-space:pre-wrap; word-break:break-word; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px;}
+
+    @media print{
+      body{background:#fff;}
+      .wrap{max-width:none; margin:0; padding:0;}
+      .card{box-shadow:none;}
+      body *{visibility:hidden;}
+      #actaPrintArea, #actaPrintArea *{visibility:visible;}
+      #actaPrintArea{display:block !important; position:absolute; left:0; top:0; width:100%;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- Intento QR normal por CDN (si falla, hay fallback abajo) -->
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+<script>
+  // Fallback: si QRCode no está (sin internet/bloqueo), muestra QR como IMAGEN + texto copiable.
+  window.__qrFallbackImg = function(container, text){
+    const enc = encodeURIComponent(text);
+    const url = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + enc; // requiere internet
+    container.innerHTML = `
+      <div style="text-align:right">
+        <img src="${url}" alt="QR" width="180" height="180"
+             style="border:1px solid #e5e7eb;border-radius:12px;padding:6px;background:#fff"/>
+        <div style="margin-top:8px;font-size:11px;color:#6b7280;max-width:520px;word-break:break-word">
+          <b>Si el QR no aparece o no carga:</b> copiá este texto del acta:<br>${text}
+        </div>
+      </div>
+    `;
+  };
+</script>
+
+<div class="wrap">
+  <div class="card">
+    <div class="header">
+      <div class="brand">
+        <!-- Logo SIN procesar: solo referenciado como archivo local -->
+        <img class="logo" src="descarga.png" alt="Universidad Kennedy" />
+        <div>
+          <h1>Universidad Kennedy – Examen de Psicología</h1>
+          <div class="sub">Solo alumno • 57 ítems • 60 min • Corrección automática • Actas locales</div>
+        </div>
+      </div>
+      <div class="badge" id="nowBadge">🕒 …</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- LOGIN -->
+    <div id="loginPanel">
+      <div class="row">
+        <div class="col">
+          <label>Usuario (alumno)</label>
+          <input id="user" type="text" autocomplete="username" />
+        </div>
+        <div class="col">
+          <label>Contraseña</label>
+          <input id="pass" type="password" autocomplete="current-password" />
+        </div>
+        <div class="col" style="display:flex;align-items:end;gap:10px;flex-wrap:wrap;">
+          <button id="btnLogin" type="button">Ingresar al examen</button>
+          <button class="secondary" id="btnModoDocente" type="button">Modo docente</button>
+        </div>
+      </div>
+
+      <div class="note">
+        Credenciales alumno: <b>Usuario:</b> LIONEL PEÑALOZA • <b>Contraseña:</b> LionelP
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="lockBox">
+        <b>Importante:</b> Al entregar (o al agotarse el tiempo), el examen queda <b>bloqueado</b> y se genera un <b>acta</b> con QR.
+      </div>
+    </div>
+
+    <!-- EXAM -->
+    <div id="examPanel" class="hidden">
+      <div class="topline">
+        <div class="pill" id="studentPill">Alumno: —</div>
+        <div class="pill" id="progressPill">Respondidas: 0 / 57</div>
+        <div class="pill" id="timePill">Tiempo restante: 60:00</div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="secondary" id="btnGuardarBorrador" type="button">Guardar borrador</button>
+          <button id="btnEntregar" type="button">Entregar examen</button>
+          <button class="secondary" id="btnSalir" type="button">Salir</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div id="statusBox" class="status hidden"></div>
+
+      <div class="topline" id="actaActions" style="display:none; margin-top:10px;">
+        <div class="pill" id="actaPill">Acta Nº: —</div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="secondary" id="btnPrintActa" type="button">Imprimir acta</button>
+        </div>
+      </div>
+
+      <!-- ACTA (IMPRIMIBLE) -->
+      <div id="actaPrintArea" class="card" style="display:none; box-shadow:none; border:1px solid var(--bd); margin-top:10px;">
+        <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:flex-start;">
+          <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+            <img class="logo" src="descarga.png" alt="Universidad Kennedy" />
+            <div>
+              <div style="font-weight:900; font-size:16px;">UNIVERSIDAD KENNEDY</div>
+              <div style="color:var(--muted); font-size:12px;">Acta de Examen – Psicología (Multiple Choice)</div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:900;">Acta Nº <span id="actaNroPrint">—</span></div>
+            <div style="color:var(--muted); font-size:12px;" id="actaFechaPrint">—</div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start; margin-top:10px;">
+          <div style="flex:1 1 320px; color:var(--muted); font-size:12px;">
+            <b>QR:</b> escanealo y se lee el acta en texto (formato corto).
+          </div>
+          <div style="flex:0 0 auto; text-align:right;">
+            <div id="qrBox" style="padding:8px; border:1px solid var(--bd); border-radius:12px; background:#fff; display:inline-block;">
+              <div id="qr"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div><b>Alumno:</b> <span id="actaAlumnoPrint">—</span></div>
+          <div><b>Institución:</b> <span id="actaInstPrint">—</span></div>
+          <div><b>Inicio:</b> <span id="actaInicioPrint">—</span></div>
+          <div><b>Entrega:</b> <span id="actaEntregaPrint">—</span></div>
+          <div><b>Resultado:</b> <span id="actaResPrint">—</span></div>
+          <div><b>Porcentaje:</b> <span id="actaPctPrint">—</span></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div style="font-size:12px; color:var(--muted);">
+          <b>Observación:</b> <span id="actaAvisoPrint">Las notas estarán sujetas a una evaluación final.</span>
+        </div>
+
+        <div class="divider"></div>
+
+        <div style="font-size:12px; color:var(--muted);">
+          <b>Firma (hash):</b> <span id="actaSigPrint">—</span>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="footerSig">
+          <div><b>Secretaría Académica:</b> ____________________________</div>
+          <div><b>Firma:</b> ____________________________</div>
+        </div>
+      </div>
+
+      <form id="examForm"></form>
+
+      <div class="divider"></div>
+
+      <div id="answerKeyBox" class="keyBox hidden">
+        <b>Respuestas correctas (clave final):</b>
+        <pre id="answerKeyPre"></pre>
+      </div>
+    </div>
+
+    <!-- DOCENTE -->
+    <div id="docPanel" class="hidden">
+      <div class="topline">
+        <div class="pill"><b>Panel Docente</b></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="secondary" id="btnDocVolver" type="button">Volver</button>
+          <button class="secondary" id="btnExportCSV" type="button">Exportar actas (CSV)</button>
+          <button class="danger" id="btnResetAll" type="button">Borrar historial (local)</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="row">
+        <div class="col">
+          <label>Clave docente</label>
+          <input id="docKey" type="password" placeholder="UK-DOC-2025" />
+          <div class="note">Clave docente: <b>UK-DOC-2025</b></div>
+        </div>
+        <div class="col">
+          <div class="lockBox">
+            <b>Este panel permite:</b><br/>
+            • Ver actas guardadas en este navegador<br/>
+            • Exportar CSV<br/>
+            • Borrar historial local y desbloquear
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div id="docEmpty" class="note">Sin actas guardadas en este navegador.</div>
+      <div id="docTableWrap" class="hidden"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(() => {
+  const INSTITUCION = "Universidad Kennedy";
+  const EXAM_ID = "uk_psico_mc_final_57_v2_qrfix";
+
+  const STUDENT_USER = "LIONEL PEÑALOZA";
+  const STUDENT_PASS = "LionelP";
+
+  const DOC_KEY = "UK-DOC-2025";
+  const SIGNING_SECRET = "UK-DOC-2025";
+
+  const PASS_MARK = 60;
+  const MIN_ANSWERS_TO_SUBMIT = 30;
+
+  const LS = {
+    submitted: `${EXAM_ID}:submitted`,
+    result: `${EXAM_ID}:result`,
+    answers: `${EXAM_ID}:answers`,
+    actas: `${EXAM_ID}:actas`,
+    student: `${EXAM_ID}:student`,
+    order: `${EXAM_ID}:order`,
+    startTs: `${EXAM_ID}:startTs`,
+    timerDone: `${EXAM_ID}:timerDone`
+  };
+
+  const KEY = [
+    "A","C","D","B","A","B","C","C","D","C","C","B","B","D","C","A","B","A","A","C",
+    "A","B","A","D","D","C","D","A","D","B","A","B","A","C","C","D","D","B","C","B",
+    "B","A","B","C","C","D","B","B","D","B","C","D","D","D","B","B","A"
+  ];
+
+  const QUESTIONS = [
+    {q:"En un experimento, la variable independiente es la que el investigador…", A:"manipula deliberadamente", B:"mide como resultado", C:"evita registrar", D:"mantiene constante siempre"},
+    {q:"¿Qué diseño reduce mejor el efecto de variables extrañas al asignar participantes a condiciones al azar?", A:"Muestreo oportunista", B:"Efecto placebo", C:"Asignación aleatoria", D:"Grupo control histórico"},
+    {q:"En un diseño de medidas repetidas, un problema típico es:", A:"No hay sesgos posibles", B:"Imposibilidad de hipótesis nula", C:"Baja potencia estadística", D:"Efectos de orden"},
+    {q:"¿Cuál estrategia se usa para controlar efectos de orden en medidas repetidas?", A:"Muestreo estratificado", B:"Contrabalanceo", C:"Doble ciego", D:"Triangulación"},
+    {q:"La validez interna se refiere principalmente a:", A:"Causalidad: que IV explique cambios en VD", B:"Generalización a la vida real", C:"Tamaño de muestra", D:"Estética del informe"},
+    {q:"La validez ecológica se relaciona con:", A:"Nivel de significación", B:"Similitud con contextos reales", C:"Técnica de muestreo", D:"Control en laboratorio"},
+    {q:"¿Qué es un confusor (variable extraña) en un experimento?", A:"Un error de tipeo", B:"La VD", C:"Una variable que covaría con la IV y afecta la VD", D:"Un sinónimo de muestra"},
+    {q:"Un estudio correlacional permite concluir que:", A:"B causa A", B:"No hay relación posible", C:"Hay asociación, no necesariamente causalidad", D:"A causa B"},
+    {q:"La prueba estadística más adecuada para comparar dos condiciones relacionadas con datos ordinales suele ser:", A:"Mann-Whitney", B:"Spearman", C:"Chi-cuadrado", D:"Wilcoxon"},
+    {q:"El nivel de significación p<0,05 indica que:", A:"El efecto es grande", B:"La muestra no tiene sesgo", C:"La probabilidad de observar el resultado si H0 fuera cierta es menor a 5%", D:"La hipótesis alternativa es falsa"},
+    {q:"¿Qué principio ético se viola si se induce daño psicológico no justificado?", A:"Confidencialidad", B:"Derecho a retirarse", C:"Protección contra daño", D:"Debriefing"},
+    {q:"El debriefing se realiza principalmente para:", A:"Aumentar la muestra", B:"Explicar el objetivo real y reducir malestar/engaño", C:"Garantizar anonimato", D:"Eliminar variables extrañas"},
+    {q:"El consentimiento informado implica que el participante:", A:"Debe saber resultados antes de participar", B:"Comprende y acepta voluntariamente participar", C:"No puede retirarse", D:"Debe tener conocimiento experto"},
+    {q:"Según el modelo multialmacén (Atkinson y Shiffrin), el paso clave a MLP depende de:", A:"Castigo", B:"Sueño REM", C:"Insight", D:"Repetición/ensayo"},
+    {q:"El “efecto primacía” se explica mejor por:", A:"Interferencia retroactiva", B:"Efecto placebo", C:"MLP por mayor ensayo", D:"Ansiedad del participante"},
+    {q:"En la memoria de trabajo (Baddeley y Hitch), el componente que maneja información verbal es:", A:"Bucle fonológico", B:"Hipocampo", C:"Agenda visoespacial", D:"Sistema límbico"},
+    {q:"La “interferencia retroactiva” ocurre cuando:", A:"Se olvida por falta de sueño", B:"Información nueva dificulta recordar información previa", C:"Aprendizajes antiguos afectan los nuevos", D:"No se recuerda nada por estrés"},
+    {q:"Un sesgo cognitivo típico en testimonios es:", A:"Efecto de información post-evento", B:"Ausencia de sugestión", C:"Memoria fotográfica universal", D:"Capacidad ilimitada de atención"},
+    {q:"En percepción, el procesamiento “top-down” significa:", A:"La interpretación se guía por expectativas y conocimiento previo", B:"Procesamiento sin contexto", C:"No intervienen esquemas", D:"Solo sensaciones"},
+    {q:"En condicionamiento clásico, el estímulo neutro (EN) se convierte en EC al asociarse con:", A:"RI", B:"Un castigo", C:"EI", D:"RC"},
+    {q:"En operante, un programa de refuerzo de razón variable suele producir:", A:"Respuesta alta y resistente a extinción", B:"Respuesta lenta", C:"Solo respuestas emocionales", D:"Respuesta nula"},
+    {q:"El aprendizaje por observación se explica por:", A:"Wundt", B:"Bandura", C:"Piaget", D:"Watson"},
+    {q:"En el experimento del muñeco Bobo, un factor clave para imitación fue:", A:"Modelo con recompensas/castigos (refuerzo vicario)", B:"Nivel de cortisol", C:"Privación de sueño", D:"Hipnosis"},
+    {q:"Conformidad normativa se basa principalmente en:", A:"Genes", B:"Reflejos condicionados", C:"Búsqueda de precisión siempre", D:"Deseo de ser aceptado/evitar rechazo"},
+    {q:"En el estudio de Asch, la variable que aumentaba conformidad era:", A:"Mayor iluminación", B:"Edad del experimentador", C:"Respuesta escrita anónima", D:"Unanimidad del grupo"},
+    {q:"Obediencia en Milgram sugiere que:", A:"La personalidad no importa nunca", B:"Solo ocurre en niños", C:"La presión situacional puede ser muy fuerte", D:"La autoridad no influye"},
+    {q:"Un error fundamental de atribución es:", A:"Atribuir todo a situación", B:"Cambiar de opinión siempre", C:"No atribuir nada", D:"Atribuir conducta ajena a rasgos y subestimar situación"},
+    {q:"Para Piaget, el paso a operaciones formales implica:", A:"Pensamiento hipotético-deductivo", B:"Memoria procedimental", C:"Solo imitación", D:"Ausencia de lógica"},
+    {q:"Para Vygotsky, el aprendizaje se potencia por:", A:"Refuerzo negativo", B:"Aislamiento", C:"Extinción", D:"Interacción social y andamiaje"},
+    {q:"En apego, “base segura” se asocia a:", A:"Olvido", B:"Explorar y volver al cuidador como referencia", C:"Agresión", D:"Evitar exploración"},
+    {q:"Un método típico para evaluar apego temprano es:", A:"Situación Extraña (Ainsworth)", B:"Test de Rorschach", C:"Asch", D:"Milgram"},
+    {q:"La sinapsis química se caracteriza por:", A:"Ausencia de receptores", B:"Liberación de neurotransmisores en la hendidura sináptica", C:"No hay plasticidad", D:"Transmisión solo eléctrica"},
+    {q:"El lóbulo frontal se asocia fuertemente a:", A:"Funciones ejecutivas y control inhibitorio", B:"Audición primaria", C:"Visión primaria", D:"Equilibrio"},
+    {q:"El eje HPA está directamente relacionado con:", A:"Visión", B:"Lenguaje escrito", C:"Respuesta al estrés (cortisol)", D:"Reflejo rotuliano"},
+    {q:"La serotonina suele vincularse con:", A:"Visión de colores", B:"Coagulación", C:"Sueño/estado de ánimo", D:"Fuerza muscular"},
+    {q:"Un síntoma “positivo” en esquizofrenia refiere a:", A:"Aplanamiento afectivo", B:"Baja energía", C:"Pérdida de motivación", D:"Alucinaciones/delirios"},
+    {q:"El TOC se define por la combinación de:", A:"Delirios y manía", B:"Fobias y pánico", C:"Amnesia y confusión", D:"Obsesiones y compulsiones"},
+    {q:"En depresión mayor, un criterio frecuente incluye:", A:"Euforia sostenida", B:"Anhedonia", C:"Alucinaciones obligatorias", D:"Aumento de impulsividad sin tristeza"},
+    {q:"En trastorno bipolar, se observan típicamente:", A:"Solo compulsiones", B:"Solo fobias específicas", C:"Episodios de manía/hipomanía y depresión", D:"Solo ansiedad social"},
+    {q:"Un modelo cognitivo de depresión enfatiza:", A:"Hipnosis", B:"Tríada cognitiva (yo-mundo-futuro)", C:"Genes exclusivamente", D:"Reflejos"},
+    {q:"El enfoque conductista clásico se centra en:", A:"Autorrealización", B:"Conducta observable y aprendizaje", C:"Procesos inconscientes", D:"Arquetipos"},
+    {q:"El enfoque cognitivo se centra en:", A:"Procesamiento de información (atención, memoria, pensamiento)", B:"Hormonas únicamente", C:"Sueños", D:"Refuerzos únicamente"},
+    {q:"El enfoque humanista enfatiza:", A:"Condicionamiento clásico", B:"Experiencia subjetiva y crecimiento personal", C:"Determinismo biológico", D:"Análisis de la letra"},
+    {q:"Un estudio de caso se caracteriza por:", A:"Asignación aleatoria siempre", B:"Variables totalmente controladas", C:"Profundidad en un individuo/situación", D:"Gran muestra representativa"},
+    {q:"La triangulación en investigación busca:", A:"Eliminar ética", B:"Evitar medición", C:"Usar múltiples métodos/fuentes para fortalecer conclusiones", D:"Reducir validez"},
+    {q:"Confiabilidad test-retest evalúa:", A:"Validez de contenido", B:"Confidencialidad", C:"Efecto placebo", D:"Consistencia a lo largo del tiempo"},
+    {q:"Validez de constructo se refiere a:", A:"Que sea divertido", B:"Que mida lo que dice medir", C:"Que sea barato", D:"Que sea rápido"},
+    {q:"Un sesgo por deseabilidad social ocurre cuando:", A:"No hay consentimiento", B:"Responde para “quedar bien”", C:"El investigador miente", D:"El participante responde al azar"},
+    {q:"En un doble ciego:", A:"Solo el investigador desconoce la condición", B:"Todos conocen la condición", C:"Solo el participante desconoce la condición", D:"Participante e investigador desconocen la condición"},
+    {q:"La mediana es más adecuada que la media cuando:", A:"No hay datos", B:"Hay valores extremos (outliers)", C:"Solo hay nominales", D:"La distribución es simétrica perfecta"},
+    {q:"Una limitación típica de cuestionarios es:", A:"Siempre son ilegales", B:"No miden nada", C:"Sesgo de respuesta y deseabilidad social", D:"No se pueden replicar"},
+    {q:"¿Qué aumenta la generalización (validez externa) de un estudio?", A:"Bajar tamaño de muestra", B:"Eliminar debriefing", C:"Aumentar engaño", D:"Muestreo representativo"},
+    {q:"En un diseño independiente (entre sujetos), una ventaja es:", A:"No requiere hipótesis", B:"Siempre es más barato", C:"No hay diferencias individuales", D:"Evita efectos de orden"},
+    {q:"El “efecto Hawthorne” refiere a:", A:"Sesgo del experimentador", B:"Olvido por interferencia", C:"Respuesta condicionada", D:"Mejora por ser observado/atención recibida"},
+    {q:"Una variable operativizada es:", A:"Una creencia personal", B:"Una definición medible y concreta de un concepto", C:"Una opinión ética", D:"Una emoción sin definir"},
+    {q:"El término “demanda de características” (demand characteristics) alude a:", A:"Cambios hormonales", B:"Pistas del estudio que hacen que el participante adivine el objetivo", C:"Leyes del mercado", D:"Errores de teclado"},
+    {q:"Un placebo se usa principalmente para controlar:", A:"Efectos de expectativa", B:"Sesgo de selección", C:"Confiabilidad test-retest", D:"Validez de contenido"}
+  ];
+
+  const $ = (id)=>document.getElementById(id);
+  const nowStr = ()=> new Date().toLocaleString("es-AR", { dateStyle:"full", timeStyle:"medium" });
+
+  function loadJSON(key, fallback){
+    try{ const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }catch{ return fallback; }
+  }
+  function saveJSON(key, value){ localStorage.setItem(key, JSON.stringify(value)); }
+
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a;
+  }
+
+  function stableStringify(obj){
+    const keys = Object.keys(obj).sort();
+    const out = {};
+    for(const k of keys) out[k]=obj[k];
+    return JSON.stringify(out);
+  }
+
+  async function sha256Hex(str){
+    const enc = new TextEncoder().encode(str);
+    const buf = await crypto.subtle.digest("SHA-256", enc);
+    const bytes = new Uint8Array(buf);
+    return [...bytes].map(b=>b.toString(16).padStart(2,"0")).join("");
+  }
+
+  function buildQrText(acta){
+    const s = (v)=>String(v ?? "").replace(/\s+/g," ").trim();
+    const alu = s(acta.alumno).slice(0,24);
+    const sig8 = s(acta.sig).slice(0,10);
+    return [
+      "UK",
+      `ACTA:${acta.actaNro}`,
+      `ALU:${alu}`,
+      `PCT:${acta.porcentaje}`,
+      `EST:${acta.estado}`,
+      `INI:${(acta.inicioISO||"").slice(0,19)}`,
+      `ENT:${(acta.entregaISO||"").slice(0,19)}`,
+      `SIG:${sig8}`
+    ].join("|");
+  }
+
+  const loginPanel = $("loginPanel");
+  const examPanel  = $("examPanel");
+  const docPanel   = $("docPanel");
+  function show(panel){
+    [loginPanel, examPanel, docPanel].forEach(p => p.classList.add("hidden"));
+    panel.classList.remove("hidden");
+  }
+
+  function buildOrderIfNeeded(){
+    let order = loadJSON(LS.order, null);
+    if(order && Array.isArray(order) && order.length === QUESTIONS.length) return order;
+
+    order = QUESTIONS.map(item => {
+      const letters = ["A","B","C","D"];
+      const pairs = letters.map(L => ({ letter:L, text:item[L] }));
+      return shuffle(pairs);
+    });
+    saveJSON(LS.order, order);
+    return order;
+  }
+
+  function renderExam(){
+    const form = $("examForm");
+    form.innerHTML = "";
+
+    const order = buildOrderIfNeeded();
+    const savedAnswers = loadJSON(LS.answers, {});
+
+    QUESTIONS.forEach((item, idx) => {
+      const n = idx + 1;
+      const qDiv = document.createElement("div");
+      qDiv.className = "q";
+      qDiv.id = "q"+n;
+
+      const h = document.createElement("h3");
+      h.textContent = `${n}) ${item.q}`;
+      qDiv.appendChild(h);
+
+      const optsDiv = document.createElement("div");
+      optsDiv.className = "opts";
+
+      const displayOptions = order[idx];
+
+      displayOptions.forEach((opt, k) => {
+        const displayLetter = ["A","B","C","D"][k];
+        const label = document.createElement("label");
+        label.className = "opt";
+
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = `q${n}`;
+        radio.value = opt.letter;
+        if(savedAnswers[n] === opt.letter) radio.checked = true;
+
+        radio.addEventListener("change", () => {
+          const a = loadJSON(LS.answers, {});
+          a[n] = radio.value;
+          saveJSON(LS.answers, a);
+          updateProgress();
+        });
+
+        const letterBox = document.createElement("div");
+        letterBox.className = "letter";
+        letterBox.textContent = displayLetter;
+
+        const text = document.createElement("div");
+        text.className = "txt";
+        text.textContent = opt.text;
+
+        label.appendChild(radio);
+        label.appendChild(letterBox);
+        label.appendChild(text);
+        optsDiv.appendChild(label);
+      });
+
+      qDiv.appendChild(optsDiv);
+      form.appendChild(qDiv);
+    });
+
+    updateProgress();
+  }
+
+  function updateProgress(){
+    const a = loadJSON(LS.answers, {});
+    let count = 0;
+    for(let i=1;i<=QUESTIONS.length;i++) if(a[i]) count++;
+    $("progressPill").textContent = `Respondidas: ${count} / ${QUESTIONS.length}`;
+
+    const btn = $("btnEntregar");
+    if(localStorage.getItem(LS.submitted) === "1"){
+      btn.disabled = true;
+      return;
+    }
+    btn.disabled = count < MIN_ANSWERS_TO_SUBMIT;
+  }
+
+  function grade(){
+    const a = loadJSON(LS.answers, {});
+    let correct = 0, blank = 0;
+    for(let i=1;i<=QUESTIONS.length;i++){
+      if(!a[i]) { blank++; continue; }
+      if(a[i] === KEY[i-1]) correct++;
+    }
+    const total = QUESTIONS.length;
+    const wrong = total - correct - blank;
+    const pct = Math.round((correct/total)*100);
+    const pass = pct >= PASS_MARK;
+    return {correct, wrong, blank, total, pct, pass};
+  }
+
+  function showResultUI(result){
+    const box = $("statusBox");
+    box.classList.remove("hidden");
+
+    const estadoTxt = result.pass ? "APROBADO" : "DESAPROBADO";
+    const estadoClass = result.pass ? "ok" : "bad";
+
+    box.innerHTML = `
+      <p class="big ${estadoClass}">Resultado: ${estadoTxt} – ${result.pct}%</p>
+      <p class="small">
+        Correctas: <b>${result.correct}</b> • Incorrectas: <b>${result.wrong}</b> • En blanco: <b>${result.blank}</b> • Total: <b>${result.total}</b><br/>
+        Nota mínima de aprobación: <b>${PASS_MARK}%</b><br/>
+        <b>Las notas estarán sujetas a una evaluación final.</b>
+      </p>
+    `;
+  }
+
+  function disableExamInputs(disabled){
+    document.querySelectorAll("#examForm input[type='radio']").forEach(r => r.disabled = disabled);
+    $("btnEntregar").disabled = disabled;
+    $("btnGuardarBorrador").disabled = disabled;
+  }
+
+  function paintCorrections(){
+    const answers = loadJSON(LS.answers, {});
+    for(let i=1;i<=QUESTIONS.length;i++){
+      const correctLetter = KEY[i-1];
+      const picked = answers[i] || null;
+
+      const qNode = document.getElementById("q"+i);
+      if(!qNode) continue;
+
+      const labels = qNode.querySelectorAll("label.opt");
+      labels.forEach(lab => {
+        lab.classList.remove("correct","wrongPick");
+        const radio = lab.querySelector("input[type='radio']");
+        if(!radio) return;
+        const val = radio.value;
+        if(val === correctLetter) lab.classList.add("correct");
+        if(picked && val === picked && picked !== correctLetter) lab.classList.add("wrongPick");
+      });
+    }
+  }
+
+  function showAnswerKey(){
+    const box = $("answerKeyBox");
+    const pre = $("answerKeyPre");
+    const lines = [];
+    for(let i=1;i<=KEY.length;i++) lines.push(`${i}) ${KEY[i-1]}`);
+    pre.textContent = lines.join("\n");
+    box.classList.remove("hidden");
+  }
+
+  function fillActaPrint(acta, result){
+    $("actaActions").style.display = "flex";
+    $("actaPill").textContent = "Acta Nº: " + (acta.actaNro ?? "—");
+
+    const area = $("actaPrintArea");
+    area.style.display = "block";
+
+    const set = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val ?? "—"; };
+
+    set("actaNroPrint", acta.actaNro ?? "—");
+    set("actaFechaPrint", acta.entrega || nowStr());
+    set("actaAlumnoPrint", acta.alumno || "—");
+    set("actaInstPrint", acta.institucion || "—");
+    set("actaInicioPrint", acta.inicio || "—");
+    set("actaEntregaPrint", acta.entrega || "—");
+    set("actaResPrint", acta.estado || (result.pass ? "APROBADO" : "DESAPROBADO"));
+    set("actaPctPrint", (result.pct != null ? result.pct + "%" : "—"));
+    set("actaAvisoPrint", acta.aviso || "Las notas estarán sujetas a una evaluación final.");
+    set("actaSigPrint", acta.sig || "(sin firma)");
+
+    // ===== QR NUNCA EN BLANCO =====
+    const qrEl = $("qr");
+    if(qrEl){
+      const txt = acta.qrText || "";
+      qrEl.innerHTML = "";
+
+      if(window.QRCode){
+        try{
+          new QRCode(qrEl, {
+            text: txt,
+            width: 180,
+            height: 180,
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        }catch(e){
+          window.__qrFallbackImg(qrEl, txt);
+        }
+      } else {
+        window.__qrFallbackImg(qrEl, txt);
+      }
+    }
+  }
+
+  async function saveActa(result){
+    const student = localStorage.getItem(LS.student) || STUDENT_USER;
+
+    const startTs = Number(localStorage.getItem(LS.startTs) || "");
+    const inicioISO = startTs ? new Date(startTs).toISOString() : "";
+    const inicio = startTs ? new Date(startTs).toLocaleString("es-AR", { dateStyle:"full", timeStyle:"medium" }) : "";
+
+    const entregaISO = new Date().toISOString();
+    const entrega = new Date().toLocaleString("es-AR", { dateStyle:"full", timeStyle:"medium" });
+
+    const actas = loadJSON(LS.actas, []);
+    const used = new Set(actas.map(a => String(a.actaNro)));
+    let actaNro = Math.floor(10000000 + Math.random() * 90000000);
+    let guard = 0;
+    while(used.has(String(actaNro)) && guard < 5000){
+      actaNro = Math.floor(10000000 + Math.random() * 90000000);
+      guard++;
+    }
+
+    const unsigned = {
+      institucion: INSTITUCION,
+      alumno: student,
+      actaNro,
+      inicioISO, inicio,
+      entregaISO, entrega,
+      correctas: result.correct,
+      total: result.total,
+      porcentaje: result.pct,
+      estado: result.pass ? "APROBADO" : "DESAPROBADO",
+      aviso: "Las notas estarán sujetas a una evaluación final."
+    };
+
+    const base = stableStringify(unsigned);
+    const sig = await sha256Hex(base + "|" + SIGNING_SECRET);
+
+    const full = { ...unsigned, sig };
+    full.qrText = buildQrText(full);
+
+    actas.unshift(full);
+    saveJSON(LS.actas, actas);
+    return actas[0];
+  }
+
+  async function lockExamAndShowResults(){
+    const result = grade();
+    saveJSON(LS.result, result);
+    localStorage.setItem(LS.submitted, "1");
+
+    const acta = await saveActa(result);
+
+    showResultUI(result);
+    paintCorrections();
+    disableExamInputs(true);
+    fillActaPrint(acta, result);
+    showAnswerKey();
+  }
+
+  // ===== TIMER 60 MIN =====
+  const EXAM_DURATION_MS = 60 * 60 * 1000;
+  let timerInterval = null;
+
+  function fmtMMSS(ms){
+    const totalSec = Math.max(0, Math.floor(ms/1000));
+    const mm = String(Math.floor(totalSec/60)).padStart(2,"0");
+    const ss = String(totalSec%60).padStart(2,"0");
+    return `${mm}:${ss}`;
+  }
+
+  function ensureStartTs(){
+    let ts = localStorage.getItem(LS.startTs);
+    if(!ts){
+      ts = String(Date.now());
+      localStorage.setItem(LS.startTs, ts);
+    }
+    return Number(ts);
+  }
+
+  function clearTimer(){
+    if(timerInterval) clearInterval(timerInterval);
+    timerInterval = null;
+  }
+
+  function hasWarned(tag){
+    return localStorage.getItem(`${LS.startTs}:warn:${tag}`) === "1";
+  }
+  function setWarned(tag){
+    localStorage.setItem(`${LS.startTs}:warn:${tag}`, "1");
+  }
+
+  function tickTimer(){
+    const timePill = $("timePill");
+    if(!timePill) return;
+
+    if(localStorage.getItem(LS.submitted) === "1"){
+      timePill.textContent = "Tiempo restante: — (entregado)";
+      clearTimer();
+      return;
+    }
+
+    const startTs = ensureStartTs();
+    const elapsed = Date.now() - startTs;
+    const remaining = EXAM_DURATION_MS - elapsed;
+
+    timePill.textContent = "Tiempo restante: " + fmtMMSS(remaining);
+
+    if(remaining <= 10*60*1000 && remaining > 9*60*1000 && !hasWarned("10")){
+      setWarned("10"); alert("⚠️ Aviso: quedan 10 minutos de examen.");
+    }
+    if(remaining <= 5*60*1000 && remaining > 4*60*1000 && !hasWarned("5")){
+      setWarned("5"); alert("⚠️ Aviso: quedan 5 minutos de examen.");
+    }
+
+    if(remaining <= 0){
+      if(localStorage.getItem(LS.timerDone) === "1") return;
+      localStorage.setItem(LS.timerDone, "1");
+      timePill.textContent = "Tiempo restante: 00:00 (entrega automática)";
+      lockExamAndShowResults();
+      clearTimer();
+      alert("⏱️ Se agotó el tiempo. El examen fue entregado automáticamente.");
+    }
+  }
+
+  function startTimer(){
+    if(localStorage.getItem(LS.submitted) === "1"){
+      $("timePill").textContent = "Tiempo restante: — (entregado)";
+      return;
+    }
+    ensureStartTs();
+    tickTimer();
+    clearTimer();
+    timerInterval = setInterval(tickTimer, 250);
+  }
+
+  function enableExitWarnings(){
+    window.addEventListener("beforeunload", (e) => {
+      if(localStorage.getItem(LS.submitted) === "1") return;
+      if(!localStorage.getItem(LS.startTs)) return;
+      e.preventDefault();
+      e.returnValue = "Si salís o recargás, el tiempo seguirá corriendo. ¿Seguro?";
+      return e.returnValue;
+    });
+  }
+
+  function requireDocKey(){
+    const k = $("docKey").value;
+    if(k !== DOC_KEY){ alert("Clave docente incorrecta."); return false; }
+    return true;
+  }
+
+  function renderActasDoc(){
+    const actas = loadJSON(LS.actas, []);
+    const empty = $("docEmpty");
+    const wrap = $("docTableWrap");
+
+    if(!actas.length){
+      empty.classList.remove("hidden");
+      wrap.classList.add("hidden");
+      wrap.innerHTML = "";
+      return;
+    }
+
+    empty.classList.add("hidden");
+    wrap.classList.remove("hidden");
+
+    const rows = actas.map(a => `
+      <tr>
+        <td>${a.actaNro ?? "-"}</td>
+        <td>${a.inicio || "-"}</td>
+        <td>${a.entrega || "-"}</td>
+        <td>${a.alumno}</td>
+        <td>${a.correctas}/${a.total}</td>
+        <td>${a.porcentaje}%</td>
+        <td><b class="${a.estado==="APROBADO"?"ok":"bad"}">${a.estado}</b></td>
+        <td>${a.aviso || ""}</td>
+      </tr>
+    `).join("");
+
+    wrap.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Acta Nº</th><th>Inicio</th><th>Entrega</th><th>Alumno</th>
+            <th>Resultado</th><th>%</th><th>Estado</th><th>Observación</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }
+
+  function exportCSV(){
+    if(!requireDocKey()) return;
+
+    const actas = loadJSON(LS.actas, []);
+    if(!actas.length){ alert("No hay actas para exportar."); return; }
+
+    const headers = ["actaNro","institucion","alumno","inicioISO","inicio","entregaISO","entrega","correctas","total","porcentaje","estado","sig","qrText","aviso"];
+    const esc = (s) => {
+      const v = (s ?? "").toString();
+      if(/[",\n;]/.test(v)) return `"${v.replaceAll('"','""')}"`;
+      return v;
+    };
+
+    const lines = [];
+    lines.push(headers.join(","));
+    for(const a of actas) lines.push(headers.map(h => esc(a[h])).join(","));
+
+    const csv = lines.join("\n");
+    const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `actas_${EXAM_ID}_${new Date().toISOString().slice(0,10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function resetAll(){
+    if(!requireDocKey()) return;
+    if(!confirm("Esto borrará actas, respuestas y desbloqueará el examen (solo en este navegador). ¿Continuar?")) return;
+
+    [LS.submitted,LS.result,LS.answers,LS.actas,LS.student,LS.order,LS.startTs,LS.timerDone].forEach(k => localStorage.removeItem(k));
+    localStorage.removeItem(`${LS.startTs}:warn:10`);
+    localStorage.removeItem(`${LS.startTs}:warn:5`);
+
+    $("docKey").value = "";
+    renderActasDoc();
+    alert("Listo: historial local borrado y examen desbloqueado.");
+  }
+
+  $("btnLogin").addEventListener("click", () => {
+    const u = $("user").value.trim();
+    const p = $("pass").value;
+
+    if(u !== STUDENT_USER || p !== STUDENT_PASS){
+      alert("Usuario o contraseña incorrectos.");
+      return;
+    }
+
+    localStorage.setItem(LS.student, u);
+
+    show(examPanel);
+    $("studentPill").textContent = `Alumno: ${u}`;
+
+    renderExam();
+
+    if(localStorage.getItem(LS.submitted) === "1"){
+      const result = loadJSON(LS.result, null);
+      if(result){
+        showResultUI(result);
+        paintCorrections();
+        disableExamInputs(true);
+        showAnswerKey();
+
+        const actas = loadJSON(LS.actas, []);
+        if(actas.length) fillActaPrint(actas[0], result);
+      }
+    } else {
+      disableExamInputs(false);
+      $("statusBox").classList.add("hidden");
+      $("answerKeyBox").classList.add("hidden");
+    }
+
+    startTimer();
+    enableExitWarnings();
+  });
+
+  $("btnGuardarBorrador").addEventListener("click", () => {
+    if(localStorage.getItem(LS.submitted) === "1"){
+      alert("El examen ya está entregado. No se puede modificar.");
+      return;
+    }
+    alert("Borrador guardado en este navegador.");
+  });
+
+  $("btnEntregar").addEventListener("click", async () => {
+    if(localStorage.getItem(LS.submitted) === "1"){
+      alert("Este examen ya fue entregado y está bloqueado.");
+      return;
+    }
+
+    const a = loadJSON(LS.answers, {});
+    let answered = 0;
+    for(let i=1;i<=QUESTIONS.length;i++) if(a[i]) answered++;
+
+    if(answered < MIN_ANSWERS_TO_SUBMIT){
+      alert(`Para entregar debés responder al menos ${MIN_ANSWERS_TO_SUBMIT} preguntas.\nRespondidas: ${answered}/${QUESTIONS.length}`);
+      return;
+    }
+
+    const ok1 = confirm("Entrega definitiva:\nUna vez entregado, NO podrás modificar tus respuestas.\n\n¿Confirmás entregar ahora?");
+    if(!ok1) return;
+
+    const code = prompt('Para confirmar, escribí EXACTAMENTE: ENTREGAR');
+    if(code !== "ENTREGAR"){
+      alert("Confirmación fallida. No se entregó el examen.");
+      return;
+    }
+
+    await lockExamAndShowResults();
+  });
+
+  $("btnSalir").addEventListener("click", () => {
+    if(localStorage.getItem(LS.submitted) !== "1" && localStorage.getItem(LS.startTs)){
+      if(!confirm("Si salís, el tiempo seguirá corriendo. ¿Querés salir igual?")) return;
+    }
+    show(loginPanel);
+  });
+
+  $("btnModoDocente").addEventListener("click", () => { show(docPanel); renderActasDoc(); });
+  $("btnDocVolver").addEventListener("click", () => show(loginPanel));
+  $("btnExportCSV").addEventListener("click", exportCSV);
+  $("btnResetAll").addEventListener("click", resetAll);
+  $("btnPrintActa").addEventListener("click", () => window.print());
+
+  function tickClock(){ $("nowBadge").textContent = "🕒 " + nowStr(); }
+  tickClock(); setInterval(tickClock, 1000);
+  show(loginPanel);
+})();
+</script>
+
+</body>
+</html>
